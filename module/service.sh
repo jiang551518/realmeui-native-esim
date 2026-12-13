@@ -6,9 +6,6 @@ until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done
 # 开机成功，清零防卡开机计数
 rm -f "$MODDIR/bootcount"
 
-# esim_switch_status（设置页 eSIM 总开关的状态）由框架补丁按卡的实际情况维护：
-# 读到 eSIM 卡的 EID 时设为 1，卡被拔出或判定为普通卡时设为 0。
-
 # Google LPA 回报「切换成功」比新配置文件真正加载早一两秒，电话应用会把切换误当成换了新卡，
 # 每次切换都弹「SIM 卡已更改」。这个弹窗只通过 startActivitySafely 启动，禁用组件不会导致崩溃。
 pm disable com.android.phone/com.android.simsettings.activity.dialog.SimChangedAlertDialog >/dev/null 2>&1
@@ -45,4 +42,15 @@ if [ -f "$TILE_APK" ] && { [ -z "$CUR_VER" ] || [ "$CUR_VER" -lt "$TILE_VER" ]; 
     chmod 0644 /data/local/tmp/nesim_tile.apk
     pm install -r /data/local/tmp/nesim_tile.apk >/dev/null 2>&1
     rm -f /data/local/tmp/nesim_tile.apk
+fi
+
+# LSPosed Hook 应用：没装或版本更旧时安装
+HOOK_APK="$MODDIR/apps/NativeEsimHook.apk"
+HOOK_VER=2
+CUR_HOOK_VER=$(dumpsys package com.lucasjiang.nativeesim.hook 2>/dev/null | grep -m1 versionCode= | sed 's/.*versionCode=\([0-9]*\).*/\1/')
+if [ -f "$HOOK_APK" ] && { [ -z "$CUR_HOOK_VER" ] || [ "$CUR_HOOK_VER" -lt "$HOOK_VER" ]; }; then
+    cp -f "$HOOK_APK" /data/local/tmp/nesim_hook.apk
+    chmod 0644 /data/local/tmp/nesim_hook.apk
+    pm install -r /data/local/tmp/nesim_hook.apk >/dev/null 2>&1
+    rm -f /data/local/tmp/nesim_hook.apk
 fi

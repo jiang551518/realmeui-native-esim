@@ -1,12 +1,16 @@
 # realme UI 原生可插拔 eSIM
 
 让插在实体卡槽里的**可写 eSIM 卡**（例如 9esim V0 eSIM 卡）在 realme UI / ColorOS 上走**系统原生 eSIM 流程**：
-在「设置 → 移动网络 → SIM 和 eSIM 卡设置」里直接查看、启用、停用、删除、添加 eSIM 配置文件，不需要 LSPosed，也不需要第三方 LPA 应用。
+在「设置 → 移动网络 → SIM 和 eSIM 卡设置」里直接查看、启用、停用、删除、添加 eSIM 配置文件，不需要第三方 LPA 应用。
 
-本项目是一个 Magisk / KernelSU 模块，加一个控制中心快捷开关小应用。
+本项目从 **v2.1** 起改为 **精简 KernelSU / Magisk 模块 + 轻量 LSPosed 模块（仅作用域勾选「电话服务 `com.android.phone`」）**，加一个控制中心快捷开关小应用：
 
-> **只适配 RMX6699，系统版本 `RMX6699_16.0.10.500(CN01)`（realme UI 16 / Android 16）。**
-> 补丁直接改系统框架的字节码，换机型或系统更新后都必须按 [docs/BUILD.md](docs/BUILD.md) 重新制作，模块安装时会校验原版文件的 SHA-256，对不上就拒绝安装。
+> **为什么 v2.1 改用 LSPosed 方案？**
+> 早期无 Xposed 版本（`v2.0`）直接替换启动类路径里的 `telephony-common.jar` 与 `boot.{art,oat,vdex}`，会导致两个问题：
+> 1. 换机型、系统更新或 Google Play ART 更新后必须重新反汇编/编译 60 MB 预编译镜像；
+> 2. 在开启 KernelSU / Zygisk Next 卸载模块（umount）时，普通 App 内存里继承的是模块版 `boot.oat`，磁盘上看到的却是原版 `boot.oat`，会触发梆梆壳等加固 App（如中国移动）校验失败闪退。
+>
+> 改为只 Hook `com.android.phone` 后，`/system/framework/` 与 `boot.oat` 保持 100% 官方原版，彻底消除所有第三方 App 的兼容性与挂载痕迹问题，且跨系统版本通用。（无 Xposed 静态修补的 smali diff 仍保留在 [patches/](patches/) 中供参考。）
 
 ## 效果
 
@@ -61,24 +65,25 @@ ART 模块（Google Play 系统更新）升级后需要重新编译这些产物�
 ## 目录
 
 ```
-module/            模块脚本和配置（不含二进制，见下）
-patches/           对框架 smali 的改动（diff）
+esim-hook/         LSPosed Hook 模块源码（仅作用于 com.android.phone，Java + build.sh 构建）
+module/            精简 KernelSU / Magisk 模块脚本和配置（不含二进制，见下）
+patches/           旧版无 Xposed 静态修补框架 smali 的改动参考（diff）
 simredetect/       控制中心快捷开关应用的源码（smali + 资源，apktool 构建）
 tools/             构建辅助脚本
-docs/BUILD.md      从原版系统文件重新制作模块的完整步骤
+docs/BUILD.md      旧版无 Xposed 静态修补方案的构建步骤
 ```
 
-**仓库里不包含任何二进制文件**：补丁版框架 jar、本机编译的启动镜像 / odex、Google 的 EuiccGoogle.apk 都属于 Google 或 OPLUS 的专有代码，
-不能以 GPL 发布，需要按 [docs/BUILD.md](docs/BUILD.md) 从自己手机上的原版文件生成。
+**仓库里不包含任何专有二进制文件**：Google 的 `EuiccGoogle.apk` 属于 Google 专有代码，不能以 GPL 发布，需要自行放入 `module/system/system_ext/priv-app/EuiccGoogle/EuiccGoogle.apk` 并构建 `esim-hook/` 与 `simredetect/` 后打包。
 
 ## 使用
 
-1. 按 [docs/BUILD.md](docs/BUILD.md) 生成完整模块并打包成 zip，在 KernelSU / Magisk 里刷入，重启。
-2. 把实体 eSIM 卡插进卡 2（卡槽号可在 `system.prop` 的 `ro.vendor.oplus.radio.esim.removable_slot` 改：0 = 卡 1，1 = 卡 2，-1 = 关闭补丁）。
-3. 打开「设置 → 移动网络 → SIM 和 eSIM 卡设置」。
-4. （可选）在控制中心编辑页添加「重新检测 SIM 卡」，并在 KernelSU → 超级用户里给「SIM 卡重新检测」开 root 授权。
+1. 在 KernelSU / Magisk 里刷入模块 zip（或在 Releases 下载），重启后 `service.sh` 会自动安装「原生可插拔 eSIM Hook」和「SIM 卡重新检测」。
+2. 打开 **LSPosed 管理器 → 模块 →「原生可插拔 eSIM Hook」**，启用开关并确认作用域仅勾选 **「电话服务（`com.android.phone`）」**，重启一次生效。
+3. 把实体 eSIM 卡插进卡 2（卡槽号可在 `system.prop` 的 `ro.vendor.oplus.radio.esim.removable_slot` 改：0 = 卡 1，1 = 卡 2，-1 = 关闭补丁）。
+4. 打开「设置 → 移动网络 → SIM 和 eSIM 卡设置」。
+5. （可选）在控制中心编辑页添加「重新检测 SIM 卡」，并在 KernelSU → 超级用户里给「SIM 卡重新检测」开 root 授权。
 
-卸载：在 KernelSU 里卸载模块并重启，`uninstall.sh` 会移除 LPA、快捷开关应用，恢复被禁用的弹窗和相关设置。
+卸载：在 KernelSU 里卸载模块并重启，`uninstall.sh` 会移除 LPA、快捷开关应用、LSPosed Hook 应用以及 FRRO，恢复被禁用的弹窗和相关设置。
 
 ## 已知限制
 
