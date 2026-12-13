@@ -1,0 +1,349 @@
+--- a/smali/com/android/internal/telephony/uicc/UiccSlot.smali
++++ b/smali/com/android/internal/telephony/uicc/UiccSlot.smali
+@@ -28,6 +28,8 @@
+ # instance fields
+ .field private blacklist mActive:Z
+ 
++.field public static sNesimNonEuiccAtr:Ljava/lang/String;
++
+ .field private blacklist mAtr:Lcom/android/internal/telephony/uicc/AnswerToReset;
+ 
+ .field private blacklist mCardState:Ljava/util/HashMap;
+@@ -1023,6 +1025,23 @@
+ .method private blacklist updateCardStateAbsent(III)V
+     .locals 4
+ 
++    const-string v0, "ro.vendor.oplus.radio.esim.removable_slot"
++
++    const/4 v1, -0x1
++
++    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getInt(Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-ne v0, p2, :nesim_absent_skip
++
++    const/4 v0, 0x0
++
++    invoke-static {v0}, Lcom/android/internal/telephony/uicc/UiccSlot;->nesimSetEsimSwitch(I)V
++
++    :nesim_absent_skip
++
++
+     const/4 v0, 0x0
+ 
+     const/4 v1, 0x2
+@@ -1479,12 +1498,39 @@
+ .end method
+ 
+ .method public blacklist getEid()Ljava/lang/String;
+-    .locals 0
++    .locals 2
+ 
+     .line 533
+-    iget-object p0, p0, Lcom/android/internal/telephony/uicc/UiccSlot;->mEid:Ljava/lang/String;
++    iget-object v0, p0, Lcom/android/internal/telephony/uicc/UiccSlot;->mEid:Ljava/lang/String;
+ 
+-    return-object p0
++    invoke-static {v0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_ret
++
++    iget-object v1, p0, Lcom/android/internal/telephony/uicc/UiccSlot;->mUiccCard:Lcom/android/internal/telephony/uicc/UiccCard;
++
++    instance-of p0, v1, Lcom/android/internal/telephony/uicc/euicc/EuiccCard;
++
++    if-eqz p0, :cond_ret
++
++    check-cast v1, Lcom/android/internal/telephony/uicc/euicc/EuiccCard;
++
++    invoke-virtual {v1}, Lcom/android/internal/telephony/uicc/euicc/EuiccCard;->getEid()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
++
++    move-result p0
++
++    if-nez p0, :cond_ret
++
++    return-object v1
++
++    :cond_ret
++    return-object v0
+ .end method
+ 
+ .method public blacklist getIccId(I)Ljava/lang/String;
+@@ -2356,6 +2402,8 @@
+     invoke-interface {v2, p3, v3}, Lcom/android/internal/telephony/IOplusUiccManager;->updateSimAtr(ILcom/android/internal/telephony/uicc/AnswerToReset;)V
+ 
+     .line 138
++    invoke-direct {p0, p4}, Lcom/android/internal/telephony/uicc/UiccSlot;->nesimForceEuicc(I)V
++
+     invoke-direct {p0, p4}, Lcom/android/internal/telephony/uicc/UiccSlot;->isSlotRemovable(I)Z
+ 
+     move-result v2
+@@ -2787,6 +2835,8 @@
+     .line 225
+     :cond_0
+     :goto_0
++    invoke-direct {p0, p3}, Lcom/android/internal/telephony/uicc/UiccSlot;->nesimForceEuicc(I)V
++
+     invoke-direct {p0, p3}, Lcom/android/internal/telephony/uicc/UiccSlot;->isSlotRemovable(I)Z
+ 
+     move-result p3
+@@ -3050,3 +3100,252 @@
+ 
+     throw p0
+ .end method
++
++.method private nesimForceEuicc(I)V
++    .locals 3
++
++    const-string v0, "ro.vendor.oplus.radio.esim.removable_slot"
++
++    const/4 v1, -0x1
++
++    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getInt(Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-ne v0, p1, :cond_ret
++
++    iget-object v1, p0, Lcom/android/internal/telephony/uicc/UiccSlot;->mAtr:Lcom/android/internal/telephony/uicc/AnswerToReset;
++
++    if-eqz v1, :cond_ret
++
++    invoke-virtual {v1}, Lcom/android/internal/telephony/uicc/AnswerToReset;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    sget-object v2, Lcom/android/internal/telephony/uicc/UiccSlot;->sNesimNonEuiccAtr:Ljava/lang/String;
++
++    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_ret
++
++    iget-boolean v1, p0, Lcom/android/internal/telephony/uicc/UiccSlot;->mIsEuicc:Z
++
++    if-nez v1, :cond_ret
++
++    const/4 v1, 0x1
++
++    iput-boolean v1, p0, Lcom/android/internal/telephony/uicc/UiccSlot;->mIsEuicc:Z
++
++    const-string v2, "NativeEsim: force removable eUICC on slot "
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++
++    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    const-string v2, "UiccSlot"
++
++    invoke-static {v2, v0}, Landroid/telephony/Rlog;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    :cond_ret
++    return-void
++.end method
++
++.method public static nesimOnEidFailed(Lcom/android/internal/telephony/uicc/UiccCard;)V
++    .locals 8
++
++    invoke-static {}, Lcom/android/internal/telephony/uicc/UiccController;->getInstance()Lcom/android/internal/telephony/uicc/UiccController;
++
++    move-result-object v0
++
++    if-eqz v0, :ret
++
++    invoke-virtual {v0}, Lcom/android/internal/telephony/uicc/UiccController;->getUiccSlots()[Lcom/android/internal/telephony/uicc/UiccSlot;
++
++    move-result-object v1
++
++    if-eqz v1, :ret
++
++    array-length v2, v1
++
++    const/4 v3, 0x0
++
++    :loop
++    if-ge v3, v2, :ret
++
++    aget-object v4, v1, v3
++
++    if-eqz v4, :next
++
++    iget-object v5, v4, Lcom/android/internal/telephony/uicc/UiccSlot;->mUiccCard:Lcom/android/internal/telephony/uicc/UiccCard;
++
++    if-ne v5, p0, :next
++
++    iget-object v6, v4, Lcom/android/internal/telephony/uicc/UiccSlot;->mAtr:Lcom/android/internal/telephony/uicc/AnswerToReset;
++
++    if-eqz v6, :ret
++
++    invoke-virtual {v6}, Lcom/android/internal/telephony/uicc/AnswerToReset;->toString()Ljava/lang/String;
++
++    move-result-object v6
++
++    sput-object v6, Lcom/android/internal/telephony/uicc/UiccSlot;->sNesimNonEuiccAtr:Ljava/lang/String;
++
++    const/4 v7, 0x0
++
++    iput-boolean v7, v4, Lcom/android/internal/telephony/uicc/UiccSlot;->mIsEuicc:Z
++
++    const-string v6, ""
++
++    iput-object v6, v4, Lcom/android/internal/telephony/uicc/UiccSlot;->mEid:Ljava/lang/String;
++
++    invoke-virtual {v5}, Lcom/android/internal/telephony/uicc/UiccCard;->dispose()V
++
++    const/4 v6, 0x0
++
++    iput-object v6, v4, Lcom/android/internal/telephony/uicc/UiccSlot;->mUiccCard:Lcom/android/internal/telephony/uicc/UiccCard;
++
++    invoke-virtual {v4, v7}, Lcom/android/internal/telephony/uicc/UiccSlot;->getPhoneIdFromPortIndex(I)I
++
++    move-result v5
++
++    const/4 v6, 0x0
++
++    invoke-static {v6}, Lcom/android/internal/telephony/uicc/UiccSlot;->nesimSetEsimSwitch(I)V
++
++    const-string v6, "UiccSlot"
++
++    const-string v7, "NativeEsim: no ISD-R/EID, treating card as plain SIM and rebuilding"
++
++    invoke-static {v6, v7}, Landroid/telephony/Rlog;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    if-ltz v5, :ret
++
++    invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    new-instance v6, Landroid/os/AsyncResult;
++
++    const/4 v7, 0x0
++
++    invoke-direct {v6, v5, v7, v7}, Landroid/os/AsyncResult;-><init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Throwable;)V
++
++    const/4 v7, 0x1
++
++    invoke-virtual {v0, v7, v6}, Landroid/os/Handler;->obtainMessage(ILjava/lang/Object;)Landroid/os/Message;
++
++    move-result-object v6
++
++    invoke-virtual {v6}, Landroid/os/Message;->sendToTarget()V
++
++    :ret
++    return-void
++
++    :next
++    add-int/lit8 v3, v3, 0x1
++
++    goto :loop
++.end method
++
++.method public static nesimRemovableEuiccPresent(Ljava/lang/String;)Z
++    .locals 6
++
++    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
++
++    move-result v0
++
++    if-nez v0, :yes
++
++    invoke-static {}, Lcom/android/internal/telephony/uicc/UiccController;->getInstance()Lcom/android/internal/telephony/uicc/UiccController;
++
++    move-result-object v0
++
++    if-eqz v0, :yes
++
++    invoke-virtual {v0}, Lcom/android/internal/telephony/uicc/UiccController;->getUiccSlots()[Lcom/android/internal/telephony/uicc/UiccSlot;
++
++    move-result-object v0
++
++    if-eqz v0, :yes
++
++    array-length v1, v0
++
++    const/4 v2, 0x0
++
++    :loop
++    if-ge v2, v1, :no
++
++    aget-object v3, v0, v2
++
++    if-eqz v3, :next
++
++    iget-boolean v4, v3, Lcom/android/internal/telephony/uicc/UiccSlot;->mIsEuicc:Z
++
++    if-eqz v4, :next
++
++    iget-object v4, v3, Lcom/android/internal/telephony/uicc/UiccSlot;->mUiccCard:Lcom/android/internal/telephony/uicc/UiccCard;
++
++    if-eqz v4, :next
++
++    invoke-virtual {v3}, Lcom/android/internal/telephony/uicc/UiccSlot;->getEid()Ljava/lang/String;
++
++    move-result-object v5
++
++    invoke-virtual {p0, v5}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
++
++    move-result v5
++
++    if-nez v5, :yes
++
++    :next
++    add-int/lit8 v2, v2, 0x1
++
++    goto :loop
++
++    :no
++    const/4 v0, 0x0
++
++    return v0
++
++    :yes
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++.method public static nesimSetEsimSwitch(I)V
++    .locals 2
++
++    :try_start_nesim
++    invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
++
++    move-result-object v0
++
++    if-eqz v0, :ret
++
++    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v1, "esim_switch_status"
++
++    invoke-static {v0, v1, p0}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
++    :try_end_nesim
++    .catch Ljava/lang/Throwable; {:try_start_nesim .. :try_end_nesim} :catch_nesim
++
++    :ret
++    return-void
++
++    :catch_nesim
++    move-exception v0
++
++    return-void
++.end method

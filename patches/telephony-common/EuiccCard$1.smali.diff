@@ -1,0 +1,36 @@
+--- a/smali/com/android/internal/telephony/uicc/euicc/EuiccCard$1.smali
++++ b/smali/com/android/internal/telephony/uicc/euicc/EuiccCard$1.smali
+@@ -89,6 +89,8 @@
+     invoke-static {p0, v1}, Lcom/android/internal/telephony/uicc/euicc/EuiccCard;->access$102(Lcom/android/internal/telephony/uicc/euicc/EuiccCard;Ljava/lang/String;)Ljava/lang/String;
+ 
+     .line 148
++    invoke-static {p0}, Lcom/android/internal/telephony/uicc/UiccSlot;->nesimOnEidFailed(Lcom/android/internal/telephony/uicc/UiccCard;)V
++
+     const-string p0, "EuiccCard"
+ 
+     const-string v0, "Failed loading eid"
+@@ -135,6 +137,13 @@
+ 
+     move-result p1
+ 
++    if-nez p1, :nesim_skip_on
++
++    const/4 v0, 0x1
++
++    invoke-static {v0}, Lcom/android/internal/telephony/uicc/UiccSlot;->nesimSetEsimSwitch(I)V
++
++    :nesim_skip_on
+     if-eqz p1, :cond_0
+ 
+     .line 133
+@@ -142,6 +151,10 @@
+ 
+     invoke-static {p1}, Lcom/android/internal/telephony/uicc/euicc/EuiccCard;->-$$Nest$smlogd(Ljava/lang/String;)V
+ 
++    iget-object p1, p0, Lcom/android/internal/telephony/uicc/euicc/EuiccCard$1;->this$0:Lcom/android/internal/telephony/uicc/euicc/EuiccCard;
++
++    invoke-static {p1}, Lcom/android/internal/telephony/uicc/UiccSlot;->nesimOnEidFailed(Lcom/android/internal/telephony/uicc/UiccCard;)V
++
+     .line 135
+     :cond_0
+     iget-object p1, p0, Lcom/android/internal/telephony/uicc/euicc/EuiccCard$1;->this$0:Lcom/android/internal/telephony/uicc/euicc/EuiccCard;

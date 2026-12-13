@@ -1,0 +1,41 @@
+#!/system/bin/sh
+MODDIR=${0%/*}
+
+until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done
+
+# 开机成功，清零防卡开机计数
+rm -f "$MODDIR/bootcount"
+
+# esim_switch_status（设置页 eSIM 总开关的状态）由框架补丁按卡的实际情况维护：
+# 读到 eSIM 卡的 EID 时设为 1，卡被拔出或判定为普通卡时设为 0。
+
+# Google LPA 回报「切换成功」比新配置文件真正加载早一两秒，电话应用会把切换误当成换了新卡，
+# 每次切换都弹「SIM 卡已更改」。这个弹窗只通过 startActivitySafely 启动，禁用组件不会导致崩溃。
+pm disable com.android.phone/com.android.simsettings.activity.dialog.SimChangedAlertDialog >/dev/null 2>&1
+
+# KernelSU 会给普通应用卸载模块挂载，LPA 进程就看不到 /system_ext 下的 APK。
+# 把同一个 APK 装成系统应用的更新（放在 /data/app），保留特权权限。
+sleep 10
+CODE=$(dumpsys package com.google.android.euicc 2>/dev/null | grep -m1 'codePath=' | sed 's/.*codePath=//')
+case "$CODE" in
+    /data/app/*) ;;
+    *)
+        if [ -f "$MODDIR/lpa/EuiccGoogle.apk" ]; then
+            cp -f "$MODDIR/lpa/EuiccGoogle.apk" /data/local/tmp/nesim_lpa.apk
+            chmod 0644 /data/local/tmp/nesim_lpa.apk
+            pm install -r /data/local/tmp/nesim_lpa.apk >/dev/null 2>&1
+            rm -f /data/local/tmp/nesim_lpa.apk
+        fi
+        ;;
+esac
+
+# 控制中心「重新检测 SIM 卡」快捷开关应用：没装或版本更旧时安装
+TILE_APK="$MODDIR/apps/SimRedetect.apk"
+TILE_VER=1
+CUR_VER=$(dumpsys package com.lucasjiang.simredetect 2>/dev/null | grep -m1 versionCode= | sed 's/.*versionCode=\([0-9]*\).*/\1/')
+if [ -f "$TILE_APK" ] && { [ -z "$CUR_VER" ] || [ "$CUR_VER" -lt "$TILE_VER" ]; }; then
+    cp -f "$TILE_APK" /data/local/tmp/nesim_tile.apk
+    chmod 0644 /data/local/tmp/nesim_tile.apk
+    pm install -r /data/local/tmp/nesim_tile.apk >/dev/null 2>&1
+    rm -f /data/local/tmp/nesim_tile.apk
+fi

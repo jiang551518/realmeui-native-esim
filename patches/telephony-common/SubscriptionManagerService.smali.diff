@@ -1,0 +1,25 @@
+--- a/smali/com/android/internal/telephony/subscription/SubscriptionManagerService.smali
++++ b/smali/com/android/internal/telephony/subscription/SubscriptionManagerService.smali
+@@ -3812,6 +3812,22 @@
+ 
+     if-eqz p0, :cond_0
+ 
++    invoke-virtual {p2}, Lcom/android/internal/telephony/subscription/SubscriptionInfoInternal;->isRemovableEmbedded()Z
++
++    move-result p0
++
++    if-eqz p0, :goto_0
++
++    invoke-virtual {p2}, Lcom/android/internal/telephony/subscription/SubscriptionInfoInternal;->getCardString()Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-static {p0}, Lcom/android/internal/telephony/uicc/UiccSlot;->nesimRemovableEuiccPresent(Ljava/lang/String;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_0
++
+     goto :goto_0
+ 
+     :cond_0

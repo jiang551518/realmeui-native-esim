@@ -1,0 +1,10 @@
+#!/system/bin/sh
+# 卸载模块时，开机完成后移除 service.sh 装进 /data/app 的 LPA
+(
+    until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done
+    sleep 5
+    pm uninstall com.google.android.euicc >/dev/null 2>&1
+    pm uninstall com.lucasjiang.simredetect >/dev/null 2>&1
+    settings delete system esim_switch_status >/dev/null 2>&1
+    pm enable com.android.phone/com.android.simsettings.activity.dialog.SimChangedAlertDialog >/dev/null 2>&1
+) &

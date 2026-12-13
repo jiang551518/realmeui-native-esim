@@ -1,0 +1,6 @@
+# 要当成 eUICC 的卡槽（0 = 卡 1，1 = 卡 2；-1 = 关闭补丁）
+ro.vendor.oplus.radio.esim.removable_slot=1
+# 让 ColorOS 显示 eSIM 入口（非单卡模式）
+ro.vendor.oplus.radio.esim.feature=2
+ro.vendor.oplus.esim.support=2
+setupwizard.feature.esim_enabled=true

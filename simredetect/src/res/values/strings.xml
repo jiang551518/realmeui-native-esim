@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SIM 卡重新检测</string>
+    <string name="tile_label">重新检测 SIM 卡</string>
+</resources>

@@ -1,0 +1,22 @@
+# 签名密钥
+*.keystore
+*.jks
+keystore-password.txt
+
+# 专有二进制（Google / OPLUS），不入库，按 docs/BUILD.md 在本机生成
+module/system/framework/
+module/system/system_ext/framework/
+module/system/system_ext/priv-app/
+module/apps/
+module/lpa/
+*.apk
+*.jar
+*.zip
+*.dex
+*.oat
+*.odex
+*.vdex
+*.art
+
+# 构建中间产物
+build/
