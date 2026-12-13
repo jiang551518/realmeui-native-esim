@@ -1,6 +1,6 @@
 id=native_removable_esim
 name=原生可插拔 eSIM（realme UI 16）
-version=2.0
+version=v2.0
 versionCode=11
 author=Lucas Jiang
 description=给 telephony-common 打补丁，让指定卡槽里的可写 eSIM 卡走安卓原生 EuiccCard 流程，并部署 Google LPA；不需要 Xposed。仅适配 RMX6699_16.0.10.500(CN01)。
