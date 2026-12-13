@@ -13,6 +13,13 @@ rm -f "$MODDIR/bootcount"
 # 每次切换都弹「SIM 卡已更改」。这个弹窗只通过 startActivitySafely 启动，禁用组件不会导致崩溃。
 pm disable com.android.phone/com.android.simsettings.activity.dialog.SimChangedAlertDialog >/dev/null 2>&1
 
+# 隐藏「SIM 和 eSIM 卡设置」里「SIM 卡」栏右上角的「更新」按钮：
+# 用 FRRO（/data/resource-cache/*.frro）把 esim_update 置空，避免 /product/overlay 被 KernelSU 卸载挂载导致电话进程读不到。
+if ! cmd overlay list com.android.phone 2>/dev/null | grep -q '\[x\] com\.android\.shell:nesim_hide_update'; then
+    cmd overlay fabricate --target com.android.phone --name nesim_hide_update com.android.phone:string/esim_update 0x03 "" >/dev/null 2>&1
+    cmd overlay enable com.android.shell:nesim_hide_update >/dev/null 2>&1
+fi
+
 # KernelSU 会给普通应用卸载模块挂载，LPA 进程就看不到 /system_ext 下的 APK。
 # 把同一个 APK 装成系统应用的更新（放在 /data/app），保留特权权限。
 sleep 10

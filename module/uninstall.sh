@@ -7,4 +7,6 @@
     pm uninstall com.lucasjiang.simredetect >/dev/null 2>&1
     settings delete system esim_switch_status >/dev/null 2>&1
     pm enable com.android.phone/com.android.simsettings.activity.dialog.SimChangedAlertDialog >/dev/null 2>&1
+    cmd overlay disable com.android.shell:nesim_hide_update >/dev/null 2>&1
+    cmd overlay erase com.android.shell:nesim_hide_update >/dev/null 2>&1
 ) &

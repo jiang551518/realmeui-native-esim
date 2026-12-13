@@ -55,6 +55,7 @@ ART 模块（Google Play 系统更新）升级后需要重新编译这些产物�
 - 模块部署 Google 的 eSIM 管理程序 EuiccGoogle 及其特权权限白名单，声明 `android.hardware.telephony.euicc` 特性，设置几个让 ColorOS 显示 eSIM 入口的属性。
 - KernelSU 会给普通应用卸载模块挂载，LPA 进程会看不到自己的 APK，所以 `service.sh` 开机后把同一个 APK 装成系统应用的更新（`/data/app`）。
 - Google LPA 回报「切换成功」比新配置文件真正加载早，电话应用会把每次切换当成换了新卡、弹「SIM 卡已更改」；`service.sh` 禁用了这个弹窗组件（卸载时恢复）。
+- `service.sh` 通过 FRRO（`cmd overlay fabricate`）将电话应用的 `esim_update` 字符串置空，隐藏「SIM 和 eSIM 卡设置」里「SIM 卡」栏右上角无用的「更新」按钮（卸载时移除）。
 - 防卡开机：连续两次开机没完成，第三次开机自动不加载本模块。也可以开机时连按音量下键进 KernelSU 安全模式。
 
 ## 目录
