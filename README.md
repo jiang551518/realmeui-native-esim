@@ -1,6 +1,6 @@
 # realme UI 原生可插拔 eSIM
 
-让插在实体卡槽里的**可写 eSIM 卡**（例如 RedteaGO 这类实体 eSIM 卡）在 realme UI / ColorOS 上走**系统原生 eSIM 流程**：
+让插在实体卡槽里的**可写 eSIM 卡**（例如 9esim V0 eSIM 卡）在 realme UI / ColorOS 上走**系统原生 eSIM 流程**：
 在「设置 → 移动网络 → SIM 和 eSIM 卡设置」里直接查看、启用、停用、删除、添加 eSIM 配置文件，不需要 LSPosed，也不需要第三方 LPA 应用。
 
 本项目是一个 Magisk / KernelSU 模块，加一个控制中心快捷开关小应用。
