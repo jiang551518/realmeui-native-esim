@@ -16,7 +16,10 @@
 
 - 卡槽里的 eSIM 卡被系统识别为可插拔 eUICC，系统自己从卡上读 EID，配置文件列表直接出现在系统设置里。
 - 启用 / 停用 / 删除配置文件、改名（名字同步写进卡里），都在原生界面完成。
-- 添加 eSIM 使用 Google 的 eSIM 管理程序（EuiccGoogle），它要访问 Google 服务器，国内网络下会一直转圈，用境外流量时正常。
+- 添加 eSIM 使用 Google 的 eSIM 管理程序（EuiccGoogle），完整打通 Android 原生三种安装方式（访问 Google 服务器，需使用境外网络）：
+  - **带运营商证书权限（Carrier Privileges）的 App**（如 RedteaGO 等）：在 App 内直接静默下载写入；
+  - **普通第三方 App 调用 `EuiccManager`**（如 Firsty、giffgaff 等）：弹出系统级 Google LPA 确认弹窗后后台下载安装；
+  - **`LPA:1$...` 链接或系统设置扫码添加**：直接唤起全屏 Google LPA 安装向导页（`QrDownloadActivity`）。
 - 指定卡槽插的是**普通 SIM 卡**时，自动回退到原生流程，和没装模块一样。
 - eSIM 卡拔出后，设置里不再残留它的配置文件；设置里的 eSIM 总开关随卡的实际状态自动打开 / 关闭。
 - 控制中心快捷开关「重新检测 SIM 卡」：热插拔换卡后卡没出来时，点一下给两个卡槽依次断电再上电，不用重启手机。
